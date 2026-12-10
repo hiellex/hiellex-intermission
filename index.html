@@ -18,8 +18,8 @@
       --accent-mid: #B34400;
       --accent-dark: #8A3500;
       --accent-deepest: #612500;
-      --text-main: #FFF5EE;
-      --text-muted: #E6B89C;
+      --text-main: #FFFFFF;
+      --text-muted: #FFFFFF;
     }
 
     * {
@@ -80,15 +80,6 @@
       background: var(--accent-dark);
     }
 
-    .ambient-grid {
-      position: absolute;
-      inset: 0;
-      background-image: linear-gradient(rgba(255, 96, 0, 0.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 96, 0, 0.06) 1px, transparent 1px);
-      background-size: 48px 48px;
-      mask-image: radial-gradient(circle at center, black 45%, transparent 95%);
-    }
-
     .top-bar,
     .stage-container,
     .bottom-bar {
@@ -115,6 +106,7 @@
       font-family: 'Fredoka', sans-serif;
       font-size: 16px;
       letter-spacing: 0.04em;
+      color: #FFFFFF;
     }
 
     .pulse-dot {
@@ -126,16 +118,16 @@
     }
 
     .brand-name {
-      color: var(--accent-primary);
+      color: #FFFFFF;
       font-weight: 700;
     }
 
     .brand-divider {
-      color: var(--text-muted);
+      color: #FFFFFF;
     }
 
     .status-text {
-      color: var(--text-main);
+      color: #FFFFFF;
       font-weight: 600;
       text-transform: uppercase;
     }
@@ -154,7 +146,7 @@
       background: linear-gradient(135deg, rgba(255, 96, 0, 0.32), rgba(97, 37, 0, 0.94));
       border: 1.5px solid var(--accent-primary);
       box-shadow: 0 0 22px rgba(255, 96, 0, 0.25);
-      color: var(--text-main);
+      color: #FFFFFF;
       font-family: 'Fredoka', sans-serif;
       font-size: 15px;
       font-weight: 700;
@@ -167,7 +159,7 @@
       border-radius: 999px;
       background: rgba(138, 53, 0, 0.42);
       border: 1px solid var(--accent-secondary);
-      color: var(--text-main);
+      color: #FFFFFF;
       font-family: 'Fredoka', sans-serif;
       font-size: 14px;
       font-weight: 600;
@@ -196,7 +188,7 @@
       font-size: clamp(64px, 11vw, 152px);
       font-weight: 700;
       letter-spacing: 0.12em;
-      color: var(--accent-primary);
+      color: #FFFFFF;
       text-transform: uppercase;
       text-shadow: 0 12px 48px rgba(0, 0, 0, 0.75), 0 0 42px rgba(255, 96, 0, 0.35);
       user-select: none;
@@ -239,6 +231,7 @@
       border: 2px solid var(--accent-secondary);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
       text-align: center;
+      color: #FFFFFF;
     }
 
     .notice-title {
@@ -246,14 +239,14 @@
       font-size: clamp(28px, 4vw, 46px);
       font-weight: 700;
       line-height: 1.15;
-      color: var(--text-main);
+      color: #FFFFFF;
       margin-bottom: 14px;
       text-transform: uppercase;
     }
 
     .notice-message {
       font-size: 18px;
-      color: var(--text-muted);
+      color: #FFFFFF;
       line-height: 1.5;
     }
 
@@ -266,6 +259,7 @@
       border-radius: 18px;
       background: var(--bg-elevated);
       border: 1px solid var(--border-soft);
+      color: #FFFFFF;
     }
 
     .now-playing-box {
@@ -279,7 +273,7 @@
       padding: 4px 10px;
       border-radius: 8px;
       background: var(--accent-primary);
-      color: #160902;
+      color: #FFFFFF;
       font-family: 'Fredoka', sans-serif;
       font-size: 12px;
       font-weight: 700;
@@ -291,7 +285,7 @@
       font-family: 'Fredoka', sans-serif;
       font-size: 17px;
       font-weight: 600;
-      color: var(--text-main);
+      color: #FFFFFF;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -309,7 +303,7 @@
       border-radius: 999px;
       border: 1px solid var(--accent-secondary);
       background: rgba(179, 68, 0, 0.35);
-      color: var(--text-main);
+      color: #FFFFFF;
       font-family: 'Fredoka', sans-serif;
       font-size: 13px;
       font-weight: 600;
@@ -324,7 +318,7 @@
     .cycle-info {
       font-family: 'Fredoka', sans-serif;
       font-size: 14px;
-      color: var(--text-muted);
+      color: #FFFFFF;
       flex-shrink: 0;
     }
 
@@ -338,7 +332,6 @@
     <div class="ambient-bg" aria-hidden="true">
       <div class="ambient-glow glow-primary"></div>
       <div class="ambient-glow glow-secondary"></div>
-      <div class="ambient-grid"></div>
     </div>
 
     <header id="top-bar" class="top-bar hidden">
