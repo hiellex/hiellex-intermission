@@ -138,6 +138,28 @@
       text-transform: uppercase;
     }
 
+    .top-right-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .brb-top-pill {
+      padding: 10px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255, 122, 26, 0.28), rgba(54, 27, 12, 0.92));
+      border: 1.5px solid rgba(255, 179, 71, 0.65);
+      box-shadow: 0 0 20px rgba(255, 122, 26, 0.22);
+      color: var(--accent-amber);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
     .source-pill {
       padding: 10px 18px;
       border-radius: 999px;
@@ -154,36 +176,16 @@
     .stage-container {
       flex: 1;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin: 14px 0;
-      gap: 14px;
-    }
-
-    .top-center-brb {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 28px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, rgba(255, 122, 26, 0.28), rgba(48, 22, 9, 0.92));
-      border: 1.5px solid rgba(255, 179, 71, 0.6);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 24px rgba(255, 122, 26, 0.22);
-      font-family: 'Fredoka', sans-serif;
-      font-size: clamp(18px, 2vw, 24px);
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      color: var(--accent-amber);
-      text-transform: uppercase;
-      flex-shrink: 0;
+      margin: 18px 0;
     }
 
     .player-frame {
       width: 100%;
       max-width: 1456px;
       aspect-ratio: 16 / 9;
-      max-height: 70vh;
+      max-height: 76vh;
       border-radius: 24px;
       overflow: hidden;
       background: #090503;
@@ -387,14 +389,15 @@
         <span id="status-label" class="status-text">JÁ VOLTO</span>
       </div>
 
-      <div id="source-pill" class="source-pill">
-        <span id="source-text">CARREGANDO</span>
+      <div class="top-right-group">
+        <div id="brb-top-pill" class="brb-top-pill">JÁ VOLTO</div>
+        <div id="source-pill" class="source-pill">
+          <span id="source-text">CARREGANDO</span>
+        </div>
       </div>
     </header>
 
     <main class="stage-container">
-      <div id="top-center-brb" class="top-center-brb hidden">JÁ VOLTO</div>
-
       <div id="player-frame" class="player-frame hidden">
         <div id="youtube-container" class="media-slot hidden">
           <div id="yt-player"></div>
@@ -494,8 +497,8 @@
 
       const ui = {
         statusLabel: document.getElementById('status-label'),
+        brbTopPill: document.getElementById('brb-top-pill'),
         sourceText: document.getElementById('source-text'),
-        topCenterBrb: document.getElementById('top-center-brb'),
         playerFrame: document.getElementById('player-frame'),
         ytContainer: document.getElementById('youtube-container'),
         twitchContainer: document.getElementById('twitch-container'),
@@ -944,7 +947,6 @@
 
         if (currentMode === 'YOUTUBE' && event.data === YTState.PLAYING) {
           ytHasPlayed = true;
-          ui.topCenterBrb.classList.remove('hidden');
           if (ytAutoplayFallbackTimer) {
             clearTimeout(ytAutoplayFallbackTimer);
             ytAutoplayFallbackTimer = null;
@@ -1163,7 +1165,7 @@
         ui.transitionScreen.classList.remove('active');
         ui.transitionScreen.classList.add('hidden');
 
-        ui.topCenterBrb.classList.remove('hidden');
+        ui.brbTopPill.classList.remove('hidden');
         ui.playerFrame.classList.remove('hidden');
         if (mediaType === 'YOUTUBE') {
           ui.ytContainer.classList.remove('hidden');
@@ -1175,7 +1177,7 @@
       }
 
       function showNotice(title, message) {
-        ui.topCenterBrb.classList.add('hidden');
+        ui.brbTopPill.classList.remove('hidden');
         ui.playerFrame.classList.add('hidden');
         ui.transitionScreen.classList.remove('active');
         ui.transitionScreen.classList.add('hidden');
@@ -1195,7 +1197,7 @@
         } catch (_) {}
         ui.twitchIframe.src = '';
 
-        ui.topCenterBrb.classList.add('hidden');
+        ui.brbTopPill.classList.remove('hidden');
         ui.playerFrame.classList.add('hidden');
         ui.noticeScreen.classList.remove('active');
         ui.noticeScreen.classList.add('hidden');
