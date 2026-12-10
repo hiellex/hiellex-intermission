@@ -154,16 +154,36 @@
     .stage-container {
       flex: 1;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      margin: 18px 0;
+      margin: 14px 0;
+      gap: 14px;
+    }
+
+    .top-center-brb {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 28px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(255, 122, 26, 0.28), rgba(48, 22, 9, 0.92));
+      border: 1.5px solid rgba(255, 179, 71, 0.6);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5), 0 0 24px rgba(255, 122, 26, 0.22);
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(18px, 2vw, 24px);
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--accent-amber);
+      text-transform: uppercase;
+      flex-shrink: 0;
     }
 
     .player-frame {
       width: 100%;
       max-width: 1456px;
       aspect-ratio: 16 / 9;
-      max-height: 76vh;
+      max-height: 70vh;
       border-radius: 24px;
       overflow: hidden;
       background: #090503;
@@ -198,6 +218,21 @@
       border: 2px solid rgba(255, 154, 60, 0.35);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
       text-align: center;
+    }
+
+    .notice-brb-badge {
+      display: inline-block;
+      padding: 6px 20px;
+      border-radius: 999px;
+      background: rgba(255, 122, 26, 0.2);
+      border: 1px solid rgba(255, 179, 71, 0.45);
+      color: var(--accent-amber);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
     }
 
     .transition-eyebrow {
@@ -349,15 +384,17 @@
         <span class="pulse-dot"></span>
         <span class="brand-name">HIELLEX</span>
         <span class="brand-divider">•</span>
-        <span id="status-label" class="status-text">INICIANDO PROGRAMAÇÃO</span>
+        <span id="status-label" class="status-text">JÁ VOLTO</span>
       </div>
 
       <div id="source-pill" class="source-pill">
-        <span id="source-text">AGUARDANDO CONTEÚDO</span>
+        <span id="source-text">CARREGANDO</span>
       </div>
     </header>
 
     <main class="stage-container">
+      <div id="top-center-brb" class="top-center-brb hidden">JÁ VOLTO</div>
+
       <div id="player-frame" class="player-frame hidden">
         <div id="youtube-container" class="media-slot hidden">
           <div id="yt-player"></div>
@@ -373,7 +410,7 @@
         </div>
       </div>
 
-      <section id="transition-screen" class="transition-screen active">
+      <section id="transition-screen" class="transition-screen hidden">
         <div class="transition-card">
           <p class="transition-eyebrow">PROGRAMAÇÃO AUTOMÁTICA • JÁ VOLTO</p>
           <h1 id="transition-title" class="transition-title">PREPARANDO PRÓXIMO CONTEÚDO</h1>
@@ -388,10 +425,11 @@
         </div>
       </section>
 
-      <section id="notice-screen" class="notice-screen hidden">
+      <section id="notice-screen" class="notice-screen active">
         <div class="notice-card">
-          <h2 id="notice-title" class="notice-title">CARREGANDO BIBLIOTECA</h2>
-          <p id="notice-message" class="notice-message">Conectando às fontes de vídeo do canal...</p>
+          <div class="notice-brb-badge">JÁ VOLTO</div>
+          <h2 id="notice-title" class="notice-title">JÁ VOLTO</h2>
+          <p id="notice-message" class="notice-message">Carregando programação e fontes de vídeo...</p>
         </div>
       </section>
     </main>
@@ -399,7 +437,7 @@
     <footer class="bottom-bar">
       <div class="now-playing-box">
         <span class="now-playing-tag">EM EXIBIÇÃO</span>
-        <span id="now-playing-title" class="now-playing-title">INTERVALO DO CANAL HIELLEX</span>
+        <span id="now-playing-title" class="now-playing-title">JÁ VOLTO • CANAL HIELLEX</span>
       </div>
       <div class="bottom-right">
         <button id="enable-audio-btn" class="audio-btn" type="button">SOM: TENTANDO LIGAR</button>
@@ -427,7 +465,7 @@
         twitchChannel: 'hiellex',
         twitchClientId: '',
         twitchAccessToken: '',
-        twitchTopClipsCount: 25, // Quantidade dos clipes mais assistidos do último 1 ano sorteados aleatoriamente
+        twitchTopClipsCount: 25,
         transitionAudioUrl: '',
         transitionVolume: 45,
         twitchParentDomain: window.location.hostname || 'localhost'
@@ -457,6 +495,7 @@
       const ui = {
         statusLabel: document.getElementById('status-label'),
         sourceText: document.getElementById('source-text'),
+        topCenterBrb: document.getElementById('top-center-brb'),
         playerFrame: document.getElementById('player-frame'),
         ytContainer: document.getElementById('youtube-container'),
         twitchContainer: document.getElementById('twitch-container'),
@@ -905,6 +944,7 @@
 
         if (currentMode === 'YOUTUBE' && event.data === YTState.PLAYING) {
           ytHasPlayed = true;
+          ui.topCenterBrb.classList.remove('hidden');
           if (ytAutoplayFallbackTimer) {
             clearTimeout(ytAutoplayFallbackTimer);
             ytAutoplayFallbackTimer = null;
@@ -994,9 +1034,6 @@
         }, 1500);
       }
 
-      // =========================================================================
-      // TWITCH: CLIPES MAIS ASSISTIDOS DO ÚLTIMO 1 ANO (ORDENADOS POR VIEW_COUNT)
-      // =========================================================================
       async function fetchTwitchBroadcasterId(channelLogin, clientId, accessToken) {
         const url = `https://api.twitch.tv/helix/users?login=${encodeURIComponent(channelLogin)}`;
         const res = await fetch(url, {
@@ -1061,7 +1098,6 @@
             return !Number.isNaN(createdMs) && createdMs >= minTime;
           });
 
-          // Ordena pelos mais assistidos (view_count decrescente) dentro do último 1 ano
           const sortedByViews = withinOneYear.sort(
             (a, b) => (Number(b.view_count) || 0) - (Number(a.view_count) || 0)
           );
@@ -1127,6 +1163,7 @@
         ui.transitionScreen.classList.remove('active');
         ui.transitionScreen.classList.add('hidden');
 
+        ui.topCenterBrb.classList.remove('hidden');
         ui.playerFrame.classList.remove('hidden');
         if (mediaType === 'YOUTUBE') {
           ui.ytContainer.classList.remove('hidden');
@@ -1138,6 +1175,7 @@
       }
 
       function showNotice(title, message) {
+        ui.topCenterBrb.classList.add('hidden');
         ui.playerFrame.classList.add('hidden');
         ui.transitionScreen.classList.remove('active');
         ui.transitionScreen.classList.add('hidden');
@@ -1157,6 +1195,7 @@
         } catch (_) {}
         ui.twitchIframe.src = '';
 
+        ui.topCenterBrb.classList.add('hidden');
         ui.playerFrame.classList.add('hidden');
         ui.noticeScreen.classList.remove('active');
         ui.noticeScreen.classList.add('hidden');
@@ -1197,7 +1236,7 @@
             if (twitchClips && twitchClips.length > 0) {
               executeNextContent('TWITCH');
             } else {
-              showNotice('SEM VÍDEOS DO YOUTUBE', 'Verifique o ID da playlist ou adicione vídeos de apoio.');
+              showNotice('JÁ VOLTO', 'Verifique o ID da playlist ou adicione vídeos de apoio.');
             }
             return;
           }
@@ -1218,7 +1257,7 @@
             if (youtubeIds && youtubeIds.length > 0) {
               executeNextContent('YOUTUBE');
             } else {
-              showNotice('SEM CLIPES DISPONÍVEIS', 'Configure Client ID e Access Token da Twitch ou a playlist do YouTube.');
+              showNotice('JÁ VOLTO', 'Configure Client ID e Access Token da Twitch ou a playlist do YouTube.');
             }
             return;
           }
@@ -1243,9 +1282,9 @@
         stopTransitionMusic();
         currentMode = 'INIT';
 
-        ui.statusLabel.textContent = 'CARREGANDO PROGRAMAÇÃO';
-        ui.sourceText.textContent = 'PREPARANDO FONTES';
-        showNotice('INICIANDO SMART INTERMISSION', 'Carregando playlist do YouTube, clipes mais assistidos do último 1 ano e histórico...');
+        ui.statusLabel.textContent = 'JÁ VOLTO';
+        ui.sourceText.textContent = 'CARREGANDO';
+        showNotice('JÁ VOLTO', 'Carregando playlist do YouTube, clipes mais assistidos do último 1 ano e histórico...');
 
         loadPersistentState();
 
@@ -1259,7 +1298,7 @@
         isBootstrapping = false;
 
         if (youtubeIds.length === 0 && twitchClips.length === 0) {
-          showNotice('FONTES INDISPONÍVEIS', 'Não foi possível carregar vídeos da playlist nem clipes da Twitch.');
+          showNotice('JÁ VOLTO', 'Não foi possível carregar vídeos da playlist nem clipes da Twitch.');
           return;
         }
 
