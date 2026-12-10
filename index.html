@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HIELLEX — Smart Intermission</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-base: #120b07;
+      --bg-elevated: rgba(34, 19, 11, 0.86);
+      --border-soft: rgba(255, 166, 92, 0.22);
+      --accent-orange: #ff7a1a;
+      --accent-amber: #ffb347;
+      --accent-brown: #4a2511;
+      --text-main: #fff6ed;
+      --text-muted: #d6b69b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .intermission-root {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 36px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 45%, #261409 0%, #140c07 70%, #0d0704 100%);
+    }
+
+    .ambient-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .ambient-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.35;
+    }
+
+    .glow-primary {
+      width: 520px;
+      height: 520px;
+      top: -140px;
+      left: -100px;
+      background: #ff7a1a;
+    }
+
+    .glow-secondary {
+      width: 480px;
+      height: 480px;
+      bottom: -160px;
+      right: -90px;
+      background: #8c3b0c;
+    }
+
+    .ambient-grid {
+      position: absolute;
+      inset: 0;
+      background-image: linear-gradient(rgba(255, 179, 71, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 179, 71, 0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(circle at center, black 45%, transparent 95%);
+    }
+
+    .top-bar,
+    .stage-container,
+    .bottom-bar {
+      position: relative;
+      z-index: 1;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      backdrop-filter: blur(12px);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 16px;
+      letter-spacing: 0.04em;
+    }
+
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-orange);
+      box-shadow: 0 0 12px var(--accent-orange);
+    }
+
+    .brand-name {
+      color: var(--accent-amber);
+      font-weight: 700;
+    }
+
+    .brand-divider {
+      color: var(--text-muted);
+    }
+
+    .status-text {
+      color: var(--text-main);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .source-pill {
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(255, 122, 26, 0.14);
+      border: 1px solid rgba(255, 179, 71, 0.35);
+      color: var(--accent-amber);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .stage-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 18px 0;
+    }
+
+    .player-frame {
+      width: 100%;
+      max-width: 1456px;
+      aspect-ratio: 16 / 9;
+      max-height: 76vh;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #090503;
+      border: 2px solid rgba(255, 166, 92, 0.35);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    }
+
+    .media-slot,
+    .media-slot iframe,
+    .media-slot > div {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .transition-screen,
+    .notice-screen {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .transition-card,
+    .notice-card {
+      width: 100%;
+      padding: 44px 48px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(54, 27, 12, 0.92), rgba(24, 12, 6, 0.95));
+      border: 2px solid rgba(255, 154, 60, 0.35);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+
+    .transition-eyebrow {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--accent-amber);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .transition-title,
+    .notice-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(28px, 4vw, 46px);
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text-main);
+      margin-bottom: 14px;
+      text-transform: uppercase;
+    }
+
+    .transition-subtitle,
+    .notice-message {
+      font-size: 18px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .countdown-wrapper {
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      border: 1px solid rgba(255, 179, 71, 0.25);
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ff6a00, #ffb347);
+      transition: width 0.1s linear;
+    }
+
+    .countdown-text {
+      min-width: 56px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--accent-amber);
+      text-align: right;
+    }
+
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 20px;
+      border-radius: 18px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+    }
+
+    .now-playing-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .now-playing-tag {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--accent-orange);
+      color: #160b04;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+    }
+
+    .now-playing-title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cycle-info {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 14px;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div id="hiellex-intermission" class="intermission-root">
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="ambient-glow glow-primary"></div>
+      <div class="ambient-glow glow-secondary"></div>
+      <div class="ambient-grid"></div>
+    </div>
+
+    <header class="top-bar">
+      <div class="brand-badge">
+        <span class="pulse-dot"></span>
+        <span class="brand-name">HIELLEX</span>
+        <span class="brand-divider">•</span>
+        <span id="status-label" class="status-text">INICIANDO PROGRAMAÇÃO</span>
+      </div>
+
+      <div id="source-pill" class="source-pill">
+        <span id="source-text">AGUARDANDO CONTEÚDO</span>
+      </div>
+    </header>
+
+    <main class="stage-container">
+      <div id="player-frame" class="player-frame hidden">
+        <div id="youtube-container" class="media-slot hidden">
+          <div id="yt-player"></div>
+        </div>
+
+        <div id="twitch-container" class="media-slot hidden">
+          <iframe
+            id="twitch-clip-iframe"
+            src=""
+            scrolling="no"
+            allow="autoplay; fullscreen">
+          </iframe>
+        </div>
+      </div>
+
+      <section id="transition-screen" class="transition-screen active">
+        <div class="transition-card">
+          <p class="transition-eyebrow">PROGRAMAÇÃO AUTOMÁTICA • JÁ VOLTO</p>
+          <h1 id="transition-title" class="transition-title">PREPARANDO PRÓXIMO CONTEÚDO</h1>
+          <p id="transition-subtitle" class="transition-subtitle">Transição do canal em andamento</p>
+
+          <div class="countdown-wrapper">
+            <div class="progress-track">
+              <div id="transition-progress-bar" class="progress-fill"></div>
+            </div>
+            <span id="countdown-seconds" class="countdown-text">10s</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="notice-screen" class="notice-screen hidden">
+        <div class="notice-card">
+          <h2 id="notice-title" class="notice-title">CARREGANDO BIBLIOTECA</h2>
+          <p id="notice-message" class="notice-message">Conectando às fontes de vídeo do canal...</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="bottom-bar">
+      <div class="now-playing-box">
+        <span class="now-playing-tag">EM EXIBIÇÃO</span>
+        <span id="now-playing-title" class="now-playing-title">INTERVALO DO CANAL HIELLEX</span>
+      </div>
+      <div id="cycle-info" class="cycle-info">CICLO AUTOMÁTICO ATIVO</div>
+    </footer>
+
+    <audio id="transition-audio" loop preload="auto"></audio>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const COOLDOWN_MS = 10 * 60 * 1000;
+      const TRANSITION_MS = 10 * 1000;
+      const DAYS_365_MS = 365 * 24 * 60 * 60 * 1000;
+      const STORAGE_KEY = 'hiellex_smart_intermission_v1';
+
+      const DEFAULT_CONFIG = {
+        youtubePlaylistId: 'PLET2yPyDSAXQ',
+        youtubeFallbackVideos: '',
+        twitchChannel: 'hiellex',
+        twitchClientId: '',
+        twitchAccessToken: '',
+        transitionAudioUrl: '',
+        transitionVolume: 45,
+        twitchParentDomain: window.location.hostname || 'localhost'
+      };
+
+      let config = { ...DEFAULT_CONFIG };
+
+      const ui = {
+        statusLabel: document.getElementById('status-label'),
+        sourceText: document.getElementById('source-text'),
+        playerFrame: document.getElementById('player-frame'),
+        ytContainer: document.getElementById('youtube-container'),
+        twitchContainer: document.getElementById('twitch-container'),
+        twitchIframe: document.getElementById('twitch-clip-iframe'),
+        transitionScreen: document.getElementById('transition-screen'),
+        transitionTitle: document.getElementById('transition-title'),
+        transitionSubtitle: document.getElementById('transition-subtitle'),
+        progressBar: document.getElementById('transition-progress-bar'),
+        countdownText: document.getElementById('countdown-seconds'),
+        noticeScreen: document.getElementById('notice-screen'),
+        noticeTitle: document.getElementById('notice-title'),
+        noticeMessage: document.getElementById('notice-message'),
+        nowPlayingTitle: document.getElementById('now-playing-title'),
+        cycleInfo: document.getElementById('cycle-info'),
+        audio: document.getElementById('transition-audio')
+      };
+
+      let localStorageSupported = null;
+      let memoryFallbackState = null;
+
+      let state = {
+        watchedYouTube: [],
+        watchedTwitch: [],
+        cooldowns: {}
+      };
+
+      let youtubeIds = [];
+      let twitchClips = [];
+      let ytPlayer = null;
+      let ytPlaylistLoadedResolve = null;
+      let ytPlaylistPollInterval = null;
+
+      let currentMode = 'INIT';
+      let nextModeAfterTransition = 'YOUTUBE';
+      let isBootstrapping = false;
+      let hasStartedOnce = false;
+
+      let transitionTimer = null;
+      let countdownInterval = null;
+      let twitchEndTimer = null;
+      let fadeInterval = null;
+
+      function logInfo(msg, data) {
+        if (data !== undefined) {
+          console.log(`[HIELLEX Intermission] ${msg}`, data);
+        } else {
+          console.log(`[HIELLEX Intermission] ${msg}`);
+        }
+      }
+
+      function logWarn(msg, data) {
+        if (data !== undefined) {
+          console.warn(`[HIELLEX Intermission] ${msg}`, data);
+        } else {
+          console.warn(`[HIELLEX Intermission] ${msg}`);
+        }
+      }
+
+      function checkLocalStorageAccess() {
+        if (localStorageSupported !== null) return localStorageSupported;
+        try {
+          const testKey = '__hiellex_ls_test__';
+          window.localStorage.setItem(testKey, '1');
+          window.localStorage.removeItem(testKey);
+          localStorageSupported = true;
+        } catch (_) {
+          localStorageSupported = false;
+        }
+        return localStorageSupported;
+      }
+
+      function sanitizeState(raw) {
+        const safe = {
+          watchedYouTube: Array.isArray(raw?.watchedYouTube) ? raw.watchedYouTube : [],
+          watchedTwitch: Array.isArray(raw?.watchedTwitch) ? raw.watchedTwitch : [],
+          cooldowns: raw?.cooldowns && typeof raw.cooldowns === 'object' ? raw.cooldowns : {}
+        };
+        const now = Date.now();
+        for (const [key, ts] of Object.entries(safe.cooldowns)) {
+          if (typeof ts !== 'number' || now - ts >= COOLDOWN_MS) {
+            delete safe.cooldowns[key];
+          }
+        }
+        return safe;
+      }
+
+      function loadPersistentState() {
+        if (checkLocalStorageAccess()) {
+          try {
+            const rawStr = window.localStorage.getItem(STORAGE_KEY);
+            if (rawStr) {
+              state = sanitizeState(JSON.parse(rawStr));
+              return;
+            }
+          } catch (_) {}
+        }
+        state = sanitizeState(memoryFallbackState);
+      }
+
+      function savePersistentState() {
+        state = sanitizeState(state);
+        memoryFallbackState = state;
+        if (checkLocalStorageAccess()) {
+          try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          } catch (_) {}
+        }
+      }
+
+      function isOnCooldown(prefix, id) {
+        const key = `${prefix}:${id}`;
+        const lastPlayed = state.cooldowns[key];
+        if (!lastPlayed) return false;
+        return Date.now() - lastPlayed < COOLDOWN_MS;
+      }
+
+      function registerPlayedItem(prefix, id, type) {
+        state.cooldowns[`${prefix}:${id}`] = Date.now();
+        if (type === 'YOUTUBE' && !state.watchedYouTube.includes(id)) {
+          state.watchedYouTube.push(id);
+        } else if (type === 'TWITCH' && !state.watchedTwitch.includes(id)) {
+          state.watchedTwitch.push(id);
+        }
+        savePersistentState();
+      }
+
+      function pickSmartItem(items, prefix, watchedList, getIdFn) {
+        if (!Array.isArray(items) || items.length === 0) return null;
+
+        const validIdsSet = new Set(items.map(getIdFn));
+        let cleanedWatched = watchedList.filter((id) => validIdsSet.has(id));
+        const availablePool = items.filter((item) => !isOnCooldown(prefix, getIdFn(item)));
+
+        if (availablePool.length === 0) {
+          const sortedByOldest = [...items].sort((a, b) => {
+            const tsA = state.cooldowns[`${prefix}:${getIdFn(a)}`] || 0;
+            const tsB = state.cooldowns[`${prefix}:${getIdFn(b)}`] || 0;
+            return tsA - tsB;
+          });
+          return { item: sortedByOldest[0], cycleReset: false };
+        }
+
+        let unwatchedPool = availablePool.filter((item) => !cleanedWatched.includes(getIdFn(item)));
+        let cycleReset = false;
+
+        if (unwatchedPool.length === 0) {
+          cleanedWatched = [];
+          cycleReset = true;
+          unwatchedPool = [...availablePool];
+        }
+
+        if (prefix === 'yt') {
+          state.watchedYouTube = cleanedWatched;
+        } else {
+          state.watchedTwitch = cleanedWatched;
+        }
+
+        const randomIndex = Math.floor(Math.random() * unwatchedPool.length);
+        return { item: unwatchedPool[randomIndex], cycleReset };
+      }
+
+      function stopFade() {
+        if (fadeInterval) {
+          clearInterval(fadeInterval);
+          fadeInterval = null;
+        }
+      }
+
+      function getTargetVolume() {
+        const vol = Number(config.transitionVolume);
+        if (Number.isNaN(vol)) return 0.45;
+        return Math.max(0, Math.min(1, vol / 100));
+      }
+
+      function startTransitionMusic() {
+        stopFade();
+        if (!config.transitionAudioUrl) {
+          ui.audio.pause();
+          return;
+        }
+        if (ui.audio.src !== config.transitionAudioUrl) {
+          ui.audio.src = config.transitionAudioUrl;
+        }
+        const targetVol = getTargetVolume();
+        ui.audio.volume = 0;
+        ui.audio.play().catch(() => {});
+
+        let step = 0;
+        fadeInterval = setInterval(() => {
+          step += 1;
+          ui.audio.volume = targetVol * Math.min(1, step / 20);
+          if (step >= 20) stopFade();
+        }, 50);
+      }
+
+      function stopTransitionMusic() {
+        stopFade();
+        if (ui.audio.paused || ui.audio.volume === 0) {
+          ui.audio.pause();
+          ui.audio.currentTime = 0;
+          return;
+        }
+        const startVol = ui.audio.volume;
+        let step = 0;
+        fadeInterval = setInterval(() => {
+          step += 1;
+          ui.audio.volume = startVol * Math.max(0, 1 - step / 15);
+          if (step >= 15) {
+            stopFade();
+            ui.audio.pause();
+            ui.audio.currentTime = 0;
+          }
+        }, 40);
+      }
+
+      function extractPlaylistId(rawValue) {
+        const val = (rawValue || '').trim();
+        if (!val) return DEFAULT_CONFIG.youtubePlaylistId;
+        try {
+          if (val.includes('list=')) {
+            const urlObj = new URL(val.startsWith('http') ? val : `https://${val}`);
+            const listParam = urlObj.searchParams.get('list');
+            if (listParam) return listParam.trim();
+          }
+        } catch (_) {}
+        return val;
+      }
+
+      function extractSingleYouTubeId(rawItem) {
+        const token = (rawItem || '').trim();
+        if (!token) return null;
+        if (/^[a-zA-Z0-9_-]{11}$/.test(token)) return token;
+        try {
+          const urlObj = new URL(token.startsWith('http') ? token : `https://${token}`);
+          if (urlObj.hostname.includes('youtu.be')) {
+            const id = urlObj.pathname.replace('/', '').trim();
+            if (/^[a-zA-Z0-9_-]{11}$/.test(id)) return id;
+          }
+          const vParam = urlObj.searchParams.get('v');
+          if (vParam && /^[a-zA-Z0-9_-]{11}$/.test(vParam.trim())) return vParam.trim();
+        } catch (_) {}
+        return null;
+      }
+
+      function parseFallbackYouTubeIds(rawText) {
+        if (!rawText || typeof rawText !== 'string') return [];
+        const parts = rawText.split(/[\s,;\n]+/);
+        const ids = [];
+        for (const part of parts) {
+          const id = extractSingleYouTubeId(part);
+          if (id && !ids.includes(id)) ids.push(id);
+        }
+        return ids;
+      }
+
+      function loadYouTubeApiScript() {
+        return new Promise((resolve) => {
+          if (window.YT && typeof window.YT.Player === 'function') {
+            resolve();
+            return;
+          }
+          const prevReady = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => {
+            if (typeof prevReady === 'function') {
+              try { prevReady(); } catch (_) {}
+            }
+            resolve();
+          };
+          if (!document.getElementById('yt-iframe-api-script')) {
+            const tag = document.createElement('script');
+            tag.id = 'yt-iframe-api-script';
+            tag.src = 'https://www.youtube.com/iframe_api';
+            document.head.appendChild(tag);
+          }
+          const checkReady = setInterval(() => {
+            if (window.YT && typeof window.YT.Player === 'function') {
+              clearInterval(checkReady);
+              resolve();
+            }
+          }, 250);
+          setTimeout(() => {
+            clearInterval(checkReady);
+            resolve();
+          }, 6000);
+        });
+      }
+
+      function clearPlaylistPoll() {
+        if (ytPlaylistPollInterval) {
+          clearInterval(ytPlaylistPollInterval);
+          ytPlaylistPollInterval = null;
+        }
+      }
+
+      function initYouTubePlaylist() {
+        return new Promise(async (resolve) => {
+          clearPlaylistPoll();
+          const fallbackIds = parseFallbackYouTubeIds(config.youtubeFallbackVideos);
+          await loadYouTubeApiScript();
+
+          const playlistId = extractPlaylistId(config.youtubePlaylistId);
+          config.youtubePlaylistId = playlistId;
+          logInfo('Carregando playlist do YouTube:', playlistId);
+
+          if (!window.YT || typeof window.YT.Player !== 'function') {
+            resolve(fallbackIds);
+            return;
+          }
+
+          ytPlaylistLoadedResolve = (ids) => {
+            clearPlaylistPoll();
+            const validIds = Array.isArray(ids) && ids.length > 0 ? ids : fallbackIds;
+            resolve(validIds);
+          };
+
+          try {
+            if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+              ytPlayer.destroy();
+              ytPlayer = null;
+            }
+          } catch (_) {}
+
+          const freshDiv = document.createElement('div');
+          freshDiv.id = 'yt-player';
+          ui.ytContainer.innerHTML = '';
+          ui.ytContainer.appendChild(freshDiv);
+
+          ytPlayer = new window.YT.Player('yt-player', {
+            width: '1456',
+            height: '819',
+            playerVars: {
+              listType: 'playlist',
+              list: playlistId,
+              autoplay: 0,
+              controls: 0,
+              rel: 0,
+              modestbranding: 1,
+              iv_load_policy: 3,
+              playsinline: 1,
+              origin: window.location.origin
+            },
+            events: {
+              onReady: (event) => {
+                try {
+                  if (typeof event.target.cuePlaylist === 'function') {
+                    event.target.cuePlaylist({
+                      listType: 'playlist',
+                      list: playlistId,
+                      index: 0
+                    });
+                  }
+                } catch (_) {}
+
+                let attempts = 0;
+                ytPlaylistPollInterval = setInterval(() => {
+                  attempts += 1;
+                  try {
+                    const list = typeof event.target.getPlaylist === 'function'
+                      ? event.target.getPlaylist()
+                      : null;
+
+                    if (Array.isArray(list) && list.length > 0) {
+                      logInfo(`Playlist carregada com ${list.length} vídeo(s).`);
+                      try { event.target.stopVideo(); } catch (_) {}
+                      if (ytPlaylistLoadedResolve) {
+                        const fn = ytPlaylistLoadedResolve;
+                        ytPlaylistLoadedResolve = null;
+                        fn(list);
+                      }
+                      return;
+                    }
+                  } catch (_) {}
+
+                  if (attempts >= 16) {
+                    if (ytPlaylistLoadedResolve) {
+                      const fn = ytPlaylistLoadedResolve;
+                      ytPlaylistLoadedResolve = null;
+                      fn(fallbackIds);
+                    }
+                  }
+                }, 500);
+              },
+              onStateChange: handleYouTubeStateChange,
+              onError: handleYouTubeError
+            }
+          });
+        });
+      }
+
+      function handleYouTubeStateChange(event) {
+        const YTState = window.YT?.PlayerState;
+        if (!YTState) return;
+
+        if (ytPlaylistLoadedResolve && ytPlayer && typeof ytPlayer.getPlaylist === 'function') {
+          try {
+            const ids = ytPlayer.getPlaylist();
+            if (Array.isArray(ids) && ids.length > 0) {
+              try { ytPlayer.stopVideo(); } catch (_) {}
+              const fn = ytPlaylistLoadedResolve;
+              ytPlaylistLoadedResolve = null;
+              fn(ids);
+              return;
+            }
+          } catch (_) {}
+        }
+
+        // Só dispara a transição de 10s quando o vídeo do YouTube termina completamente (ENDED)
+        if (currentMode === 'YOUTUBE' && event.data === YTState.ENDED) {
+          clearTimers();
+          logInfo('Vídeo do YouTube chegou ao final. Iniciando transição de 10s.');
+          startTransition('TWITCH', 'PRÓXIMO: CLIPE DA TWITCH');
+        }
+      }
+
+      function handleYouTubeError(event) {
+        logWarn('Erro no player do YouTube (código):', event.data);
+        if (ytPlaylistLoadedResolve) {
+          const fallbackIds = parseFallbackYouTubeIds(config.youtubeFallbackVideos);
+          const fn = ytPlaylistLoadedResolve;
+          ytPlaylistLoadedResolve = null;
+          fn(fallbackIds);
+          return;
+        }
+        if (currentMode === 'YOUTUBE') {
+          clearTimers();
+          startTransition('TWITCH', 'PRÓXIMO: CLIPE DA TWITCH');
+        }
+      }
+
+      function playYouTubeVideo(videoId) {
+        stopTransitionMusic();
+        clearTimers();
+        currentMode = 'YOUTUBE';
+
+        showPlayerStage('YOUTUBE');
+        ui.statusLabel.textContent = 'VÍDEO DO YOUTUBE';
+        ui.sourceText.textContent = 'YOUTUBE • PLAYLIST';
+        ui.nowPlayingTitle.textContent = `VÍDEO DO CANAL (${videoId})`;
+
+        registerPlayedItem('yt', videoId, 'YOUTUBE');
+
+        try {
+          if (ytPlayer && typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+          if (ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
+          ytPlayer.loadVideoById({ videoId, startSeconds: 0 });
+        } catch (err) {
+          logWarn('Falha ao iniciar vídeo do YouTube:', err?.message || err);
+          startTransition('TWITCH', 'PRÓXIMO: CLIPE DA TWITCH');
+          return;
+        }
+
+        setTimeout(() => {
+          try {
+            const data = typeof ytPlayer.getVideoData === 'function' ? ytPlayer.getVideoData() : null;
+            if (data && data.title) {
+              ui.nowPlayingTitle.textContent = data.title;
+            }
+          } catch (_) {}
+        }, 1500);
+      }
+
+      async function fetchTwitchBroadcasterId(channelLogin, clientId, accessToken) {
+        const url = `https://api.twitch.tv/helix/users?login=${encodeURIComponent(channelLogin)}`;
+        const res = await fetch(url, {
+          headers: {
+            'Client-ID': clientId,
+            'Authorization': `Bearer ${accessToken}`
+          }
+        });
+        if (!res.ok) throw new Error(`Falha ao buscar usuário da Twitch (${res.status})`);
+        const json = await res.json();
+        if (!json.data || json.data.length === 0) throw new Error('Canal da Twitch não encontrado');
+        return json.data[0].id;
+      }
+
+      async function fetchAllTwitchClipsLast365Days() {
+        if (!config.twitchClientId || !config.twitchAccessToken) {
+          logInfo('Credenciais da Twitch não preenchidas.');
+          return [];
+        }
+
+        try {
+          const broadcasterId = await fetchTwitchBroadcasterId(
+            config.twitchChannel,
+            config.twitchClientId.trim(),
+            config.twitchAccessToken.trim()
+          );
+
+          const now = new Date();
+          const startedAtIso = new Date(now.getTime() - DAYS_365_MS).toISOString();
+          const endedAtIso = now.toISOString();
+
+          let allClips = [];
+          let cursor = null;
+
+          do {
+            const params = new URLSearchParams({
+              broadcaster_id: broadcasterId,
+              started_at: startedAtIso,
+              ended_at: endedAtIso,
+              first: '100'
+            });
+            if (cursor) params.set('after', cursor);
+
+            const url = `https://api.twitch.tv/helix/clips?${params.toString()}`;
+            const res = await fetch(url, {
+              headers: {
+                'Client-ID': config.twitchClientId.trim(),
+                'Authorization': `Bearer ${config.twitchAccessToken.trim()}`
+              }
+            });
+            if (!res.ok) throw new Error(`Erro ao consultar clipes da Twitch (${res.status})`);
+            const data = await res.json();
+            if (Array.isArray(data.data)) allClips = allClips.concat(data.data);
+            cursor = data.pagination && data.pagination.cursor ? data.pagination.cursor : null;
+          } while (cursor);
+
+          const minTime = now.getTime() - DAYS_365_MS;
+          const filtered = allClips.filter((clip) => {
+            if (!clip.created_at) return true;
+            const createdMs = Date.parse(clip.created_at);
+            return !Number.isNaN(createdMs) && createdMs >= minTime;
+          });
+
+          logInfo(`Clipes da Twitch carregados (últimos 365 dias): ${filtered.length}`);
+          return filtered;
+        } catch (err) {
+          logWarn('Erro ao buscar clipes da Twitch:', err?.message || err);
+          return [];
+        }
+      }
+
+      function playTwitchClip(clip) {
+        stopTransitionMusic();
+        clearTimers();
+        currentMode = 'TWITCH';
+
+        try {
+          if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+        } catch (_) {}
+
+        showPlayerStage('TWITCH');
+        ui.statusLabel.textContent = 'CLIPE DA TWITCH';
+        ui.sourceText.textContent = 'TWITCH • ÚLTIMOS 365 DIAS';
+        ui.nowPlayingTitle.textContent = clip.title || `CLIPE DO CANAL ${config.twitchChannel.toUpperCase()}`;
+
+        registerPlayedItem('tw', clip.id, 'TWITCH');
+
+        const parentDomain = window.location.hostname || config.twitchParentDomain || 'localhost';
+        ui.twitchIframe.src =
+          `https://clips.twitch.tv/embed?clip=${encodeURIComponent(clip.id)}` +
+          `&parent=${encodeURIComponent(parentDomain)}` +
+          `&autoplay=true&muted=false`;
+
+        const durationSec = typeof clip.duration === 'number' && clip.duration > 0 ? clip.duration : 30;
+        const totalMs = Math.ceil(durationSec * 1000) + 1500;
+
+        twitchEndTimer = setTimeout(() => {
+          if (currentMode === 'TWITCH') {
+            ui.twitchIframe.src = '';
+            startTransition('YOUTUBE', 'PRÓXIMO: VÍDEO DO YOUTUBE');
+          }
+        }, totalMs);
+      }
+
+      function clearTimers() {
+        if (transitionTimer) { clearTimeout(transitionTimer); transitionTimer = null; }
+        if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+        if (twitchEndTimer) { clearTimeout(twitchEndTimer); twitchEndTimer = null; }
+      }
+
+      function showPlayerStage(mediaType) {
+        ui.noticeScreen.classList.remove('active');
+        ui.noticeScreen.classList.add('hidden');
+        ui.transitionScreen.classList.remove('active');
+        ui.transitionScreen.classList.add('hidden');
+
+        ui.playerFrame.classList.remove('hidden');
+        if (mediaType === 'YOUTUBE') {
+          ui.ytContainer.classList.remove('hidden');
+          ui.twitchContainer.classList.add('hidden');
+        } else {
+          ui.twitchContainer.classList.remove('hidden');
+          ui.ytContainer.classList.add('hidden');
+        }
+      }
+
+      function showNotice(title, message) {
+        ui.playerFrame.classList.add('hidden');
+        ui.transitionScreen.classList.remove('active');
+        ui.transitionScreen.classList.add('hidden');
+        ui.noticeScreen.classList.remove('hidden');
+        ui.noticeScreen.classList.add('active');
+        ui.noticeTitle.textContent = title;
+        ui.noticeMessage.textContent = message;
+      }
+
+      function startTransition(targetMode, nextLabelText) {
+        clearTimers();
+        currentMode = 'TRANSITION';
+        nextModeAfterTransition = targetMode;
+
+        try {
+          if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+        } catch (_) {}
+        ui.twitchIframe.src = '';
+
+        ui.playerFrame.classList.add('hidden');
+        ui.noticeScreen.classList.remove('active');
+        ui.noticeScreen.classList.add('hidden');
+        ui.transitionScreen.classList.remove('hidden');
+        ui.transitionScreen.classList.add('active');
+
+        ui.statusLabel.textContent = 'TRANSIÇÃO';
+        ui.sourceText.textContent = 'INTERVALO • 10 SEGUNDOS';
+        ui.transitionTitle.textContent = nextLabelText || 'PREPARANDO PRÓXIMO CONTEÚDO';
+        ui.transitionSubtitle.textContent = 'A programação continua automaticamente em instantes';
+        ui.nowPlayingTitle.textContent = 'TRANSIÇÃO DO CANAL HIELLEX';
+
+        startTransitionMusic();
+
+        const startTime = Date.now();
+        ui.progressBar.style.width = '0%';
+        ui.countdownText.textContent = '10s';
+
+        countdownInterval = setInterval(() => {
+          const elapsed = Date.now() - startTime;
+          const remainingMs = Math.max(0, TRANSITION_MS - elapsed);
+          const progressPct = Math.min(100, (elapsed / TRANSITION_MS) * 100);
+          const remainingSec = Math.ceil(remainingMs / 1000);
+
+          ui.progressBar.style.width = `${progressPct}%`;
+          ui.countdownText.textContent = `${remainingSec}s`;
+        }, 100);
+
+        transitionTimer = setTimeout(() => {
+          clearTimers();
+          executeNextContent(nextModeAfterTransition);
+        }, TRANSITION_MS);
+      }
+
+      function executeNextContent(mode) {
+        if (mode === 'YOUTUBE') {
+          if (!youtubeIds || youtubeIds.length === 0) {
+            if (twitchClips && twitchClips.length > 0) {
+              executeNextContent('TWITCH');
+            } else {
+              showNotice('SEM VÍDEOS DO YOUTUBE', 'Verifique o ID da playlist ou adicione vídeos de apoio.');
+            }
+            return;
+          }
+
+          const pick = pickSmartItem(youtubeIds, 'yt', state.watchedYouTube, (id) => id);
+          if (pick && pick.cycleReset) {
+            ui.cycleInfo.textContent = 'CICLO DO YOUTUBE REINICIADO';
+          } else {
+            ui.cycleInfo.textContent = `YOUTUBE: ${state.watchedYouTube.length}/${youtubeIds.length} VISTOS`;
+          }
+
+          if (pick && pick.item) playYouTubeVideo(pick.item);
+          return;
+        }
+
+        if (mode === 'TWITCH') {
+          if (!twitchClips || twitchClips.length === 0) {
+            if (youtubeIds && youtubeIds.length > 0) {
+              executeNextContent('YOUTUBE');
+            } else {
+              showNotice('SEM CONTEÚDO DISPONÍVEL', 'Configure as credenciais da Twitch ou a playlist do YouTube.');
+            }
+            return;
+          }
+
+          const pick = pickSmartItem(twitchClips, 'tw', state.watchedTwitch, (clip) => clip.id);
+          if (pick && pick.cycleReset) {
+            ui.cycleInfo.textContent = 'CICLO DE CLIPES REINICIADO';
+          } else {
+            ui.cycleInfo.textContent = `CLIPES (365D): ${state.watchedTwitch.length}/${twitchClips.length} VISTOS`;
+          }
+
+          if (pick && pick.item) playTwitchClip(pick.item);
+        }
+      }
+
+      async function bootstrap() {
+        if (isBootstrapping) return;
+        isBootstrapping = true;
+        hasStartedOnce = true;
+
+        clearTimers();
+        stopTransitionMusic();
+        currentMode = 'INIT';
+
+        ui.statusLabel.textContent = 'CARREGANDO PROGRAMAÇÃO';
+        ui.sourceText.textContent = 'PREPARANDO FONTES';
+        showNotice('INICIANDO SMART INTERMISSION', 'Carregando playlist do YouTube, clipes dos últimos 365 dias e histórico...');
+
+        loadPersistentState();
+
+        const [ytList, clipsList] = await Promise.all([
+          initYouTubePlaylist(),
+          fetchAllTwitchClipsLast365Days()
+        ]);
+
+        youtubeIds = Array.isArray(ytList) ? ytList : [];
+        twitchClips = Array.isArray(clipsList) ? clipsList : [];
+        isBootstrapping = false;
+
+        if (youtubeIds.length === 0 && twitchClips.length === 0) {
+          showNotice('FONTES INDISPONÍVEIS', 'Não foi possível carregar vídeos da playlist nem clipes da Twitch.');
+          return;
+        }
+
+        if (youtubeIds.length > 0) {
+          executeNextContent('YOUTUBE');
+        } else {
+          executeNextContent('TWITCH');
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        if (!hasStartedOnce && !isBootstrapping) {
+          bootstrap();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
