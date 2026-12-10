@@ -301,6 +301,29 @@
       text-overflow: ellipsis;
     }
 
+    .bottom-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .audio-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 179, 71, 0.45);
+      background: rgba(255, 122, 26, 0.18);
+      color: var(--accent-amber);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .audio-btn:hover {
+      background: rgba(255, 122, 26, 0.32);
+    }
+
     .cycle-info {
       font-family: 'Fredoka', sans-serif;
       font-size: 14px;
@@ -378,7 +401,10 @@
         <span class="now-playing-tag">EM EXIBIÇÃO</span>
         <span id="now-playing-title" class="now-playing-title">INTERVALO DO CANAL HIELLEX</span>
       </div>
-      <div id="cycle-info" class="cycle-info">CICLO AUTOMÁTICO ATIVO</div>
+      <div class="bottom-right">
+        <button id="enable-audio-btn" class="audio-btn" type="button">SOM: TENTANDO LIGAR</button>
+        <div id="cycle-info" class="cycle-info">CICLO AUTOMÁTICO ATIVO</div>
+      </div>
     </footer>
 
     <audio id="transition-audio" loop preload="auto"></audio>
@@ -391,8 +417,8 @@
       const COOLDOWN_MS = 10 * 60 * 1000;
       const TRANSITION_MS = 10 * 1000;
       const DAYS_365_MS = 365 * 24 * 60 * 60 * 1000;
-      const AUTOPLAY_MUTE_FALLBACK_MS = 2500;
-      const STALL_WATCHDOG_MS = 12000;
+      const AUTOPLAY_MUTE_FALLBACK_MS = 3500;
+      const STALL_WATCHDOG_MS = 14000;
       const STORAGE_KEY = 'hiellex_smart_intermission_v1';
 
       const DEFAULT_CONFIG = {
@@ -424,6 +450,7 @@
         noticeTitle: document.getElementById('notice-title'),
         noticeMessage: document.getElementById('notice-message'),
         nowPlayingTitle: document.getElementById('now-playing-title'),
+        enableAudioBtn: document.getElementById('enable-audio-btn'),
         cycleInfo: document.getElementById('cycle-info'),
         audio: document.getElementById('transition-audio')
       };
@@ -470,6 +497,24 @@
         } else {
           console.warn(`[HIELLEX Intermission] ${msg}`);
         }
+      }
+
+      function syncAudioUiState() {
+        if (!ytPlayer || typeof ytPlayer.isMuted !== 'function') return;
+        try {
+          const muted = ytPlayer.isMuted();
+          ui.enableAudioBtn.textContent = muted ? 'ATIVAR SOM' : 'SOM ATIVO';
+        } catch (_) {}
+      }
+
+      function forceUnmuteAndVolume() {
+        try {
+          if (ytPlayer) {
+            if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+            if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
+          }
+        } catch (_) {}
+        syncAudioUiState();
       }
 
       function checkLocalStorageAccess() {
@@ -831,9 +876,9 @@
             clearTimeout(ytStallWatchdogTimer);
             ytStallWatchdogTimer = null;
           }
+          forceUnmuteAndVolume();
         }
 
-        // Avança para a transição de 10s quando o vídeo do YouTube termina completamente (ENDED)
         if (currentMode === 'YOUTUBE' && event.data === YTState.ENDED) {
           clearTimers();
           logInfo('Vídeo do YouTube chegou ao final. Iniciando transição de 10s.');
@@ -866,6 +911,7 @@
         ui.statusLabel.textContent = 'VÍDEO DO YOUTUBE';
         ui.sourceText.textContent = 'YOUTUBE • PLAYLIST';
         ui.nowPlayingTitle.textContent = `VÍDEO DO CANAL (${videoId})`;
+        ui.enableAudioBtn.textContent = 'SOM: TENTANDO LIGAR';
 
         registerPlayedItem('yt', videoId, 'YOUTUBE');
 
@@ -880,17 +926,16 @@
           return;
         }
 
-        // Se o autoplay com som for bloqueado, força play sem áudio para iniciar a reprodução
         ytAutoplayFallbackTimer = setTimeout(() => {
           if (currentMode !== 'YOUTUBE' || ytHasPlayed) return;
           try {
-            logWarn('Autoplay com áudio não iniciou; tentando autoplay mudo.');
+            logWarn('Autoplay com áudio bloqueado; iniciando em modo mudo.');
             if (typeof ytPlayer.mute === 'function') ytPlayer.mute();
             if (typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
+            ui.enableAudioBtn.textContent = 'CLIQUE P/ ATIVAR SOM';
           } catch (_) {}
         }, AUTOPLAY_MUTE_FALLBACK_MS);
 
-        // Se ainda assim o vídeo não começar a tocar, avança para a transição de 10s em vez de travar
         ytStallWatchdogTimer = setTimeout(() => {
           if (currentMode === 'YOUTUBE' && !ytHasPlayed) {
             logWarn('Vídeo não iniciou automaticamente; seguindo para transição de 10s.');
@@ -904,6 +949,7 @@
             if (data && data.title) {
               ui.nowPlayingTitle.textContent = data.title;
             }
+            forceUnmuteAndVolume();
           } catch (_) {}
         }, 1500);
       }
@@ -999,7 +1045,7 @@
         ui.twitchIframe.src =
           `https://clips.twitch.tv/embed?clip=${encodeURIComponent(clip.id)}` +
           `&parent=${encodeURIComponent(parentDomain)}` +
-          `&autoplay=true&muted=true`;
+          `&autoplay=true&muted=false`;
 
         const durationSec = typeof clip.duration === 'number' && clip.duration > 0 ? clip.duration : 30;
         const totalMs = Math.ceil(durationSec * 1000) + 1500;
@@ -1168,6 +1214,19 @@
           executeNextContent('TWITCH');
         }
       }
+
+      ui.enableAudioBtn.addEventListener('click', () => {
+        forceUnmuteAndVolume();
+        try {
+          if (ytPlayer && typeof ytPlayer.playVideo === 'function') {
+            ytPlayer.playVideo();
+          }
+        } catch (_) {}
+      });
+
+      document.addEventListener('pointerdown', () => {
+        forceUnmuteAndVolume();
+      }, { passive: true });
 
       window.addEventListener('DOMContentLoaded', () => {
         if (!hasStartedOnce && !isBootstrapping) {
