@@ -10,14 +10,16 @@
 
   <style>
     :root {
-      --bg-base: #120b07;
-      --bg-elevated: rgba(34, 19, 11, 0.86);
-      --border-soft: rgba(255, 166, 92, 0.22);
-      --accent-orange: #ff7a1a;
-      --accent-amber: #ffb347;
-      --accent-brown: #4a2511;
-      --text-main: #fff6ed;
-      --text-muted: #d6b69b;
+      --bg-base: #160902;
+      --bg-elevated: rgba(97, 37, 0, 0.72);
+      --border-soft: rgba(219, 84, 0, 0.42);
+      --accent-primary: #FF6000;
+      --accent-secondary: #DB5400;
+      --accent-mid: #B34400;
+      --accent-dark: #8A3500;
+      --accent-deepest: #612500;
+      --text-main: #FFF5EE;
+      --text-muted: #E6B89C;
     }
 
     * {
@@ -45,7 +47,7 @@
       justify-content: space-between;
       padding: 28px 36px;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 45%, #261409 0%, #140c07 70%, #0d0704 100%);
+      background: radial-gradient(circle at 50% 45%, #612500 0%, #2B1002 68%, #160902 100%);
     }
 
     .ambient-bg {
@@ -58,8 +60,8 @@
     .ambient-glow {
       position: absolute;
       border-radius: 50%;
-      filter: blur(110px);
-      opacity: 0.35;
+      filter: blur(115px);
+      opacity: 0.34;
     }
 
     .glow-primary {
@@ -67,7 +69,7 @@
       height: 520px;
       top: -140px;
       left: -100px;
-      background: #ff7a1a;
+      background: var(--accent-primary);
     }
 
     .glow-secondary {
@@ -75,14 +77,14 @@
       height: 480px;
       bottom: -160px;
       right: -90px;
-      background: #8c3b0c;
+      background: var(--accent-dark);
     }
 
     .ambient-grid {
       position: absolute;
       inset: 0;
-      background-image: linear-gradient(rgba(255, 179, 71, 0.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 179, 71, 0.04) 1px, transparent 1px);
+      background-image: linear-gradient(rgba(255, 96, 0, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 96, 0, 0.06) 1px, transparent 1px);
       background-size: 48px 48px;
       mask-image: radial-gradient(circle at center, black 45%, transparent 95%);
     }
@@ -119,12 +121,12 @@
       width: 10px;
       height: 10px;
       border-radius: 50%;
-      background: var(--accent-orange);
-      box-shadow: 0 0 12px var(--accent-orange);
+      background: var(--accent-primary);
+      box-shadow: 0 0 12px var(--accent-primary);
     }
 
     .brand-name {
-      color: var(--accent-amber);
+      color: var(--accent-primary);
       font-weight: 700;
     }
 
@@ -149,10 +151,10 @@
     .brb-top-pill {
       padding: 10px 20px;
       border-radius: 999px;
-      background: linear-gradient(135deg, rgba(255, 122, 26, 0.28), rgba(54, 27, 12, 0.92));
-      border: 1.5px solid rgba(255, 179, 71, 0.65);
-      box-shadow: 0 0 20px rgba(255, 122, 26, 0.22);
-      color: var(--accent-amber);
+      background: linear-gradient(135deg, rgba(255, 96, 0, 0.32), rgba(97, 37, 0, 0.94));
+      border: 1.5px solid var(--accent-primary);
+      box-shadow: 0 0 22px rgba(255, 96, 0, 0.25);
+      color: var(--text-main);
       font-family: 'Fredoka', sans-serif;
       font-size: 15px;
       font-weight: 700;
@@ -163,9 +165,9 @@
     .source-pill {
       padding: 10px 18px;
       border-radius: 999px;
-      background: rgba(255, 122, 26, 0.14);
-      border: 1px solid rgba(255, 179, 71, 0.35);
-      color: var(--accent-amber);
+      background: rgba(138, 53, 0, 0.42);
+      border: 1px solid var(--accent-secondary);
+      color: var(--text-main);
       font-family: 'Fredoka', sans-serif;
       font-size: 14px;
       font-weight: 600;
@@ -188,9 +190,9 @@
       max-height: 76vh;
       border-radius: 24px;
       overflow: hidden;
-      background: #090503;
-      border: 2px solid rgba(255, 166, 92, 0.35);
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+      background: #140801;
+      border: 2px solid var(--accent-secondary);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
     }
 
     .media-slot,
@@ -216,9 +218,9 @@
       width: 100%;
       padding: 44px 48px;
       border-radius: 28px;
-      background: linear-gradient(145deg, rgba(54, 27, 12, 0.92), rgba(24, 12, 6, 0.95));
-      border: 2px solid rgba(255, 154, 60, 0.35);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      background: linear-gradient(145deg, rgba(138, 53, 0, 0.88), rgba(97, 37, 0, 0.95));
+      border: 2px solid var(--accent-secondary);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
       text-align: center;
     }
 
@@ -226,9 +228,9 @@
       display: inline-block;
       padding: 6px 20px;
       border-radius: 999px;
-      background: rgba(255, 122, 26, 0.2);
-      border: 1px solid rgba(255, 179, 71, 0.45);
-      color: var(--accent-amber);
+      background: rgba(255, 96, 0, 0.24);
+      border: 1px solid var(--accent-primary);
+      color: var(--text-main);
       font-family: 'Fredoka', sans-serif;
       font-size: 16px;
       font-weight: 700;
@@ -242,7 +244,7 @@
       font-size: 15px;
       font-weight: 600;
       letter-spacing: 0.1em;
-      color: var(--accent-amber);
+      color: var(--text-main);
       margin-bottom: 12px;
       text-transform: uppercase;
     }
@@ -276,16 +278,16 @@
       flex: 1;
       height: 16px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(22, 9, 2, 0.65);
       overflow: hidden;
-      border: 1px solid rgba(255, 179, 71, 0.25);
+      border: 1px solid var(--accent-mid);
     }
 
     .progress-fill {
       width: 0%;
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #ff6a00, #ffb347);
+      background: linear-gradient(90deg, var(--accent-mid), var(--accent-secondary), var(--accent-primary));
       transition: width 0.1s linear;
     }
 
@@ -294,7 +296,7 @@
       font-family: 'Fredoka', sans-serif;
       font-size: 26px;
       font-weight: 700;
-      color: var(--accent-amber);
+      color: var(--accent-primary);
       text-align: right;
     }
 
@@ -319,8 +321,8 @@
     .now-playing-tag {
       padding: 4px 10px;
       border-radius: 8px;
-      background: var(--accent-orange);
-      color: #160b04;
+      background: var(--accent-primary);
+      color: #160902;
       font-family: 'Fredoka', sans-serif;
       font-size: 12px;
       font-weight: 700;
@@ -348,9 +350,9 @@
     .audio-btn {
       padding: 6px 14px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 179, 71, 0.45);
-      background: rgba(255, 122, 26, 0.18);
-      color: var(--accent-amber);
+      border: 1px solid var(--accent-secondary);
+      background: rgba(179, 68, 0, 0.35);
+      color: var(--text-main);
       font-family: 'Fredoka', sans-serif;
       font-size: 13px;
       font-weight: 600;
@@ -358,7 +360,8 @@
     }
 
     .audio-btn:hover {
-      background: rgba(255, 122, 26, 0.32);
+      background: rgba(255, 96, 0, 0.45);
+      border-color: var(--accent-primary);
     }
 
     .cycle-info {
