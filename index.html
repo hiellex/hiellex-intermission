@@ -416,7 +416,7 @@
 
       const COOLDOWN_MS = 10 * 60 * 1000;
       const TRANSITION_MS = 10 * 1000;
-      const DAYS_365_MS = 365 * 24 * 60 * 60 * 1000;
+      const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
       const AUTOPLAY_MUTE_FALLBACK_MS = 3500;
       const STALL_WATCHDOG_MS = 14000;
       const STORAGE_KEY = 'hiellex_smart_intermission_v1';
@@ -427,12 +427,32 @@
         twitchChannel: 'hiellex',
         twitchClientId: '',
         twitchAccessToken: '',
+        twitchTopClipsCount: 25, // Quantidade dos clipes mais assistidos do último 1 ano sorteados aleatoriamente
         transitionAudioUrl: '',
         transitionVolume: 45,
         twitchParentDomain: window.location.hostname || 'localhost'
       };
 
-      let config = { ...DEFAULT_CONFIG };
+      function applyQueryOverrides(baseConfig) {
+        const merged = { ...baseConfig };
+        try {
+          const params = new URLSearchParams(window.location.search);
+          if (params.get('channel')) merged.twitchChannel = params.get('channel').trim();
+          if (params.get('client_id')) merged.twitchClientId = params.get('client_id').trim();
+          if (params.get('access_token')) merged.twitchAccessToken = params.get('access_token').trim();
+          if (params.get('top_clips')) {
+            const parsedTop = Number(params.get('top_clips'));
+            if (!Number.isNaN(parsedTop) && parsedTop > 0) {
+              merged.twitchTopClipsCount = Math.min(100, Math.floor(parsedTop));
+            }
+          }
+          if (params.get('playlist')) merged.youtubePlaylistId = params.get('playlist').trim();
+          if (params.get('audio')) merged.transitionAudioUrl = params.get('audio').trim();
+        } catch (_) {}
+        return merged;
+      }
+
+      let config = applyQueryOverrides(DEFAULT_CONFIG);
 
       const ui = {
         statusLabel: document.getElementById('status-label'),
@@ -974,6 +994,9 @@
         }, 1500);
       }
 
+      // =========================================================================
+      // TWITCH: CLIPES MAIS ASSISTIDOS DO ÚLTIMO 1 ANO (ORDENADOS POR VIEW_COUNT)
+      // =========================================================================
       async function fetchTwitchBroadcasterId(channelLogin, clientId, accessToken) {
         const url = `https://api.twitch.tv/helix/users?login=${encodeURIComponent(channelLogin)}`;
         const res = await fetch(url, {
@@ -988,21 +1011,22 @@
         return json.data[0].id;
       }
 
-      async function fetchAllTwitchClipsLast365Days() {
+      async function fetchTopTwitchClipsLastYear() {
         if (!config.twitchClientId || !config.twitchAccessToken) {
           logInfo('Credenciais da Twitch não preenchidas.');
           return [];
         }
 
         try {
+          const channelLogin = (config.twitchChannel || 'hiellex').trim().toLowerCase();
           const broadcasterId = await fetchTwitchBroadcasterId(
-            config.twitchChannel,
+            channelLogin,
             config.twitchClientId.trim(),
             config.twitchAccessToken.trim()
           );
 
           const now = new Date();
-          const startedAtIso = new Date(now.getTime() - DAYS_365_MS).toISOString();
+          const startedAtIso = new Date(now.getTime() - ONE_YEAR_MS).toISOString();
           const endedAtIso = now.toISOString();
 
           let allClips = [];
@@ -1030,15 +1054,25 @@
             cursor = data.pagination && data.pagination.cursor ? data.pagination.cursor : null;
           } while (cursor);
 
-          const minTime = now.getTime() - DAYS_365_MS;
-          const filtered = allClips.filter((clip) => {
+          const minTime = now.getTime() - ONE_YEAR_MS;
+          const withinOneYear = allClips.filter((clip) => {
             if (!clip.created_at) return true;
             const createdMs = Date.parse(clip.created_at);
             return !Number.isNaN(createdMs) && createdMs >= minTime;
           });
 
-          logInfo(`Clipes da Twitch carregados (últimos 365 dias): ${filtered.length}`);
-          return filtered;
+          // Ordena pelos mais assistidos (view_count decrescente) dentro do último 1 ano
+          const sortedByViews = withinOneYear.sort(
+            (a, b) => (Number(b.view_count) || 0) - (Number(a.view_count) || 0)
+          );
+
+          const topLimit = Math.max(1, Math.min(100, Number(config.twitchTopClipsCount) || 25));
+          const topMostWatched = sortedByViews.slice(0, topLimit);
+
+          logInfo(
+            `Twitch (${channelLogin}): ${withinOneYear.length} clipes no último 1 ano; selecionados os TOP ${topMostWatched.length} mais assistidos.`
+          );
+          return topMostWatched;
         } catch (err) {
           logWarn('Erro ao buscar clipes da Twitch:', err?.message || err);
           return [];
@@ -1055,8 +1089,9 @@
         } catch (_) {}
 
         showPlayerStage('TWITCH');
-        ui.statusLabel.textContent = 'CLIPE DA TWITCH';
-        ui.sourceText.textContent = 'TWITCH • ÚLTIMOS 365 DIAS';
+        const viewsLabel = typeof clip.view_count === 'number' ? ` • ${clip.view_count.toLocaleString('pt-BR')} VIEWS` : '';
+        ui.statusLabel.textContent = 'TOP CLIPE DA TWITCH (1 ANO)';
+        ui.sourceText.textContent = `TWITCH • MAIS ASSISTIDOS (1A)${viewsLabel}`;
         ui.nowPlayingTitle.textContent = clip.title || `CLIPE DO CANAL ${config.twitchChannel.toUpperCase()}`;
 
         registerPlayedItem('tw', clip.id, 'TWITCH');
@@ -1183,16 +1218,16 @@
             if (youtubeIds && youtubeIds.length > 0) {
               executeNextContent('YOUTUBE');
             } else {
-              showNotice('SEM CONTEÚDO DISPONÍVEL', 'Configure as credenciais da Twitch ou a playlist do YouTube.');
+              showNotice('SEM CLIPES DISPONÍVEIS', 'Configure Client ID e Access Token da Twitch ou a playlist do YouTube.');
             }
             return;
           }
 
           const pick = pickSmartItem(twitchClips, 'tw', state.watchedTwitch, (clip) => clip.id);
           if (pick && pick.cycleReset) {
-            ui.cycleInfo.textContent = 'CICLO DE CLIPES REINICIADO';
+            ui.cycleInfo.textContent = 'CICLO DE TOP CLIPES REINICIADO';
           } else {
-            ui.cycleInfo.textContent = `CLIPES (365D): ${state.watchedTwitch.length}/${twitchClips.length} VISTOS`;
+            ui.cycleInfo.textContent = `TOP CLIPES (1A): ${state.watchedTwitch.length}/${twitchClips.length} VISTOS`;
           }
 
           if (pick && pick.item) playTwitchClip(pick.item);
@@ -1210,13 +1245,13 @@
 
         ui.statusLabel.textContent = 'CARREGANDO PROGRAMAÇÃO';
         ui.sourceText.textContent = 'PREPARANDO FONTES';
-        showNotice('INICIANDO SMART INTERMISSION', 'Carregando playlist do YouTube, clipes dos últimos 365 dias e histórico...');
+        showNotice('INICIANDO SMART INTERMISSION', 'Carregando playlist do YouTube, clipes mais assistidos do último 1 ano e histórico...');
 
         loadPersistentState();
 
         const [ytList, clipsList] = await Promise.all([
           initYouTubePlaylist(),
-          fetchAllTwitchClipsLast365Days()
+          fetchTopTwitchClipsLastYear()
         ]);
 
         youtubeIds = Array.isArray(ytList) ? ytList : [];
