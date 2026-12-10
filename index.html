@@ -499,6 +499,21 @@
         }
       }
 
+      function disableYouTubeCaptions(targetPlayer = ytPlayer) {
+        if (!targetPlayer) return;
+        try {
+          if (typeof targetPlayer.setOption === 'function') {
+            targetPlayer.setOption('captions', 'track', {});
+          }
+        } catch (_) {}
+        try {
+          if (typeof targetPlayer.unloadModule === 'function') {
+            targetPlayer.unloadModule('captions');
+            targetPlayer.unloadModule('cc');
+          }
+        } catch (_) {}
+      }
+
       function syncAudioUiState() {
         if (!ytPlayer || typeof ytPlayer.isMuted !== 'function') return;
         try {
@@ -794,6 +809,7 @@
               list: playlistId,
               autoplay: 1,
               mute: 0,
+              cc_load_policy: 0,
               controls: 0,
               rel: 0,
               modestbranding: 1,
@@ -803,6 +819,7 @@
             },
             events: {
               onReady: (event) => {
+                disableYouTubeCaptions(event.target);
                 try {
                   if (typeof event.target.cuePlaylist === 'function') {
                     event.target.cuePlaylist({
@@ -876,6 +893,7 @@
             clearTimeout(ytStallWatchdogTimer);
             ytStallWatchdogTimer = null;
           }
+          disableYouTubeCaptions(event.target);
           forceUnmuteAndVolume();
         }
 
@@ -916,6 +934,7 @@
         registerPlayedItem('yt', videoId, 'YOUTUBE');
 
         try {
+          disableYouTubeCaptions(ytPlayer);
           if (ytPlayer && typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
           if (ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
           ytPlayer.loadVideoById({ videoId, startSeconds: 0 });
@@ -949,6 +968,7 @@
             if (data && data.title) {
               ui.nowPlayingTitle.textContent = data.title;
             }
+            disableYouTubeCaptions(ytPlayer);
             forceUnmuteAndVolume();
           } catch (_) {}
         }, 1500);
