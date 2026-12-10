@@ -391,6 +391,8 @@
       const COOLDOWN_MS = 10 * 60 * 1000;
       const TRANSITION_MS = 10 * 1000;
       const DAYS_365_MS = 365 * 24 * 60 * 60 * 1000;
+      const AUTOPLAY_MUTE_FALLBACK_MS = 2500;
+      const STALL_WATCHDOG_MS = 12000;
       const STORAGE_KEY = 'hiellex_smart_intermission_v1';
 
       const DEFAULT_CONFIG = {
@@ -445,10 +447,13 @@
       let nextModeAfterTransition = 'YOUTUBE';
       let isBootstrapping = false;
       let hasStartedOnce = false;
+      let ytHasPlayed = false;
 
       let transitionTimer = null;
       let countdownInterval = null;
       let twitchEndTimer = null;
+      let ytAutoplayFallbackTimer = null;
+      let ytStallWatchdogTimer = null;
       let fadeInterval = null;
 
       function logInfo(msg, data) {
@@ -742,7 +747,8 @@
             playerVars: {
               listType: 'playlist',
               list: playlistId,
-              autoplay: 0,
+              autoplay: 1,
+              mute: 0,
               controls: 0,
               rel: 0,
               modestbranding: 1,
@@ -815,7 +821,19 @@
           } catch (_) {}
         }
 
-        // Só dispara a transição de 10s quando o vídeo do YouTube termina completamente (ENDED)
+        if (currentMode === 'YOUTUBE' && event.data === YTState.PLAYING) {
+          ytHasPlayed = true;
+          if (ytAutoplayFallbackTimer) {
+            clearTimeout(ytAutoplayFallbackTimer);
+            ytAutoplayFallbackTimer = null;
+          }
+          if (ytStallWatchdogTimer) {
+            clearTimeout(ytStallWatchdogTimer);
+            ytStallWatchdogTimer = null;
+          }
+        }
+
+        // Avança para a transição de 10s quando o vídeo do YouTube termina completamente (ENDED)
         if (currentMode === 'YOUTUBE' && event.data === YTState.ENDED) {
           clearTimers();
           logInfo('Vídeo do YouTube chegou ao final. Iniciando transição de 10s.');
@@ -842,6 +860,7 @@
         stopTransitionMusic();
         clearTimers();
         currentMode = 'YOUTUBE';
+        ytHasPlayed = false;
 
         showPlayerStage('YOUTUBE');
         ui.statusLabel.textContent = 'VÍDEO DO YOUTUBE';
@@ -854,11 +873,30 @@
           if (ytPlayer && typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
           if (ytPlayer && typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
           ytPlayer.loadVideoById({ videoId, startSeconds: 0 });
+          if (typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
         } catch (err) {
           logWarn('Falha ao iniciar vídeo do YouTube:', err?.message || err);
           startTransition('TWITCH', 'PRÓXIMO: CLIPE DA TWITCH');
           return;
         }
+
+        // Se o autoplay com som for bloqueado, força play sem áudio para iniciar a reprodução
+        ytAutoplayFallbackTimer = setTimeout(() => {
+          if (currentMode !== 'YOUTUBE' || ytHasPlayed) return;
+          try {
+            logWarn('Autoplay com áudio não iniciou; tentando autoplay mudo.');
+            if (typeof ytPlayer.mute === 'function') ytPlayer.mute();
+            if (typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
+          } catch (_) {}
+        }, AUTOPLAY_MUTE_FALLBACK_MS);
+
+        // Se ainda assim o vídeo não começar a tocar, avança para a transição de 10s em vez de travar
+        ytStallWatchdogTimer = setTimeout(() => {
+          if (currentMode === 'YOUTUBE' && !ytHasPlayed) {
+            logWarn('Vídeo não iniciou automaticamente; seguindo para transição de 10s.');
+            startTransition('TWITCH', 'PRÓXIMO: CLIPE DA TWITCH');
+          }
+        }, STALL_WATCHDOG_MS);
 
         setTimeout(() => {
           try {
@@ -961,7 +999,7 @@
         ui.twitchIframe.src =
           `https://clips.twitch.tv/embed?clip=${encodeURIComponent(clip.id)}` +
           `&parent=${encodeURIComponent(parentDomain)}` +
-          `&autoplay=true&muted=false`;
+          `&autoplay=true&muted=true`;
 
         const durationSec = typeof clip.duration === 'number' && clip.duration > 0 ? clip.duration : 30;
         const totalMs = Math.ceil(durationSec * 1000) + 1500;
@@ -978,6 +1016,8 @@
         if (transitionTimer) { clearTimeout(transitionTimer); transitionTimer = null; }
         if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
         if (twitchEndTimer) { clearTimeout(twitchEndTimer); twitchEndTimer = null; }
+        if (ytAutoplayFallbackTimer) { clearTimeout(ytAutoplayFallbackTimer); ytAutoplayFallbackTimer = null; }
+        if (ytStallWatchdogTimer) { clearTimeout(ytStallWatchdogTimer); ytStallWatchdogTimer = null; }
       }
 
       function showPlayerStage(mediaType) {
